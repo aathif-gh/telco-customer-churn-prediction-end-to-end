@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telco Customer Churn Prediction</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f7f9; }
+        h1 { color: #2c3e50; text-align: center; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #3498db; color: white; padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #2980b9; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 8px; font-size: 18px; text-align: center; }
+        .churn { background: #f8d7da; color: #721c24; }
+        .no-churn { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Telco Customer Churn Prediction</h1>
+        <p style="text-align:center;">Enter customer details to predict if they will churn</p>
+
+        <form method="POST" action="/predict">
+            <label>Gender:</label>
+            <select name="gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+
+            <label>Senior Citizen:</label>
+            <select name="SeniorCitizen">
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+            </select>
+            <!-- Note: SeniorCitizen is typically encoded as 0 (No) and 1 (Yes) -->
+
+            <label>Partner:</label>
+            <select name="Partner">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+
+            <label>Dependents:</label>
+            <select name="Dependents">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+
+            <label>Tenure (months):</label>
+            <input type="number" name="tenure" min="0" required>
+
+            <label>Phone Service:</label>
+            <select name="PhoneService">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+
+            <label>Multiple Lines:</label>
+            <select name="MultipleLines">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No phone service">No phone service</option>
+            </select>
+
+            <label>Internet Service:</label>
+            <select name="InternetService">
+                <option value="Fiber optic">Fiber optic</option>
+                <option value="DSL">DSL</option>
+                <option value="No">No</option>
+            </select>
+
+            <label>Online Security:</label>
+            <select name="OnlineSecurity">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+            </select>
+
+            <label>Online Backup:</label>
+            <select name="OnlineBackup">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+            </select>
+
+            <label>Device Protection:</label>
+            <select name="DeviceProtection">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+            </select>
+
+            <label>Tech Support:</label>
+            <select name="TechSupport">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+            </select>
+
+            <label>Streaming TV:</label>
+            <select name="StreamingTV">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+            </select>
+
+            <label>Streaming Movies:</label>
+            <select name="StreamingMovies">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+            </select>
+
+            <label>Contract:</label>
+            <select name="Contract">
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+            </select>
+
+            <label>Paperless Billing:</label>
+            <select name="PaperlessBilling">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+
+            <label>Payment Method:</label>
+            <select name="PaymentMethod">
+                <option value="Electronic check">Electronic check</option>
+                <option value="Mailed check">Mailed check</option>
+                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                <option value="Credit card (automatic)">Credit card (automatic)</option>
+            </select>
+
+            <label>Monthly Charges ($):</label>
+            <input type="number" step="0.01" name="MonthlyCharges" required>
+            <!-- Note: step="0.01" literally means that the input can have two decimal places, which is common for currency values. It allows users to enter amounts like 29.99 or 45.50, ensuring that the input is precise and suitable for financial data. -->
+            <label>Total Charges ($):</label>
+            <input type="number" step="0.01" name="TotalCharges" required>
+
+            <button type="submit">Predict Churn</button>
+        </form>
+
+        {% if prediction %}
+        <!-- Here prediction is a variable passed from the Flask backend to the template, which contains the result of the churn prediction (e.g., "Yes" or "No"). confidence is another variable that holds the confidence level of the prediction, typically expressed as a percentage. -->
+        <div class="result {% if 'Yes' in prediction %}churn{% else %}no-churn{% endif %}">
+            <h2>Prediction: {{ prediction }}</h2>
+            <p>Confidence: <strong>{{ confidence }}%</strong></p>
+            <!-- here strong defines the confidence percentage as important information, making it visually stand out to users. This is crucial for users to quickly grasp the reliability of the prediction, especially in a context like customer churn where decision-making may depend on the confidence level of the model's output. -->
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
